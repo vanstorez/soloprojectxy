@@ -306,7 +306,7 @@ async function createAiSummaries(items: TrackerItem[]): Promise<TrackerItem[]> {
     institution,
     kind,
     headline,
-    excerpt: excerpt.slice(0, 600),
+    excerpt: (excerpt ?? "").slice(0, 600),
   }));
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {

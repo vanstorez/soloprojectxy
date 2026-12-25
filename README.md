@@ -2,6 +2,14 @@
 
 Personal-use market analysis dashboard.
 
+## Next.js application foundation
+
+The App Router shell preserves the existing dashboard during the staged migration by serving it under `/legacy/`. The `predev`, `prebuild`, and `prestart` scripts synchronize the existing HTML pages into the ignored `public/legacy/` directory; do not edit the generated copies. The dashboard can still be run with `node server.mjs` as before.
+
+Use Node.js 20.9 or newer, run `npm ci`, then `npm run dev` to open the Next.js app at `http://localhost:3000`. `supabase/schema.sql` defines the initial server-only cache tables and enables row-level security without adding public access policies. Review and apply it deliberately in the intended Supabase project; it is not run automatically.
+
+Copy `.env.local.example` to `.env.local` for local provider configuration. Keep secrets server-side and out of Git. API credentials and provider redistribution permissions are not included; confirm each provider's terms before using any data in a public release.
+
 ## Macro calendar notes
 
 Use the Forex Factory and Trading Economics links in the Macro Calendar section to review high-impact releases and historical indicator data. Copy event values into the personal event form to compare previous, forecast and actual readings and record your own observed market reaction.
