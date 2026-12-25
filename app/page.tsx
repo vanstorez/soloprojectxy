@@ -1,5 +1,5 @@
-import { LegacyFrame } from "@/components/LegacyFrame";
+import { DashboardClient } from "@/components/DashboardClient";
 
 export default function DashboardPage() {
-  return <LegacyFrame />;
+  return <DashboardClient />;
 }

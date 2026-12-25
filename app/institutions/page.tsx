@@ -1,5 +1,5 @@
-import { LegacyFrame } from "@/components/LegacyFrame";
+import { InstitutionTrackerClient } from "@/components/InstitutionTrackerClient";
 
 export default function InstitutionsPage() {
-  return <LegacyFrame section="institutions" />;
+  return <InstitutionTrackerClient />;
 }

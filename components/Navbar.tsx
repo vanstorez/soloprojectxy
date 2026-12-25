@@ -5,6 +5,7 @@ const links = [
   { href: "/institutions", label: "Institutions" },
   { href: "/calendar", label: "Macro calendar" },
   { href: "/journal", label: "Journal" },
+  { href: "/legacy/index.html", label: "Classic dashboard" },
 ];
 
 export function Navbar() {
