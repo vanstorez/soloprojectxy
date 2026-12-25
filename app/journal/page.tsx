@@ -1,5 +1,5 @@
-import { LegacyFrame } from "@/components/LegacyFrame";
+import { JournalClient } from "@/components/JournalClient";
 
 export default function JournalPage() {
-  return <LegacyFrame section="journal" />;
+  return <JournalClient />;
 }

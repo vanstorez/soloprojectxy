@@ -68,7 +68,7 @@ const GIANT_TERMS = [
   "Citadel",
 ];
 const ADVISORY_PATTERN =
-  /\b(should you buy|should you sell|buy now|sell now|price target|target price|stock forecast|trade signal|entry point|exit point|stop[- ]loss|guaranteed profit)\b/i;
+  /\b(should you buy|should you sell|buy now|sell now|(?:buy|sell|hold)\s+(?:rating|recommendation|signal|call|advice)|(?:rated|rating|recommends?|recommendation\s+(?:is|of))\s+(?:as\s+)?(?:buy|sell|hold)|(?:should|consider)\s+(?:buying|selling|holding)|price target|target price|stock forecast|trade signal|entry point|exit point|stop[- ]loss|guaranteed profit)\b/i;
 const FILING_FORMS = new Set(["13F-HR", "13F-HR/A", "SC 13D", "SC 13D/A", "SC 13G", "SC 13G/A"]);
 const SEC_FORM_LABELS: Record<string, string> = {
   "13F-HR": "SEC 13F Filing",
@@ -193,7 +193,7 @@ async function fetchFinnhubNews(): Promise<TrackerItem[]> {
     if (!match) return [];
     const date = typeof raw.datetime === "number" ? new Date(raw.datetime * 1000).toISOString() : raw.datetime;
     const item = newsItem({
-      id: `finnhub-${text(raw.id, 80) || index}`,
+      id: `finnhub-${text(typeof raw.id === "number" ? String(raw.id) : raw.id, 80) || index}`,
       institution: match.institution,
       institutionId: match.institutionId,
       category: match.category,
@@ -381,7 +381,7 @@ function jsonResponse(body: unknown, status: number, cacheControl: string): Resp
   });
 }
 
-export async function GET(_request?: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   const cacheHit = await readServerCache<CacheEntry>(CACHE_KEY);
   const existing = cacheHit?.value ?? null;
   if (cacheHit && !cacheHit.stale && existing) {
@@ -422,7 +422,8 @@ export async function GET(_request?: Request): Promise<Response> {
   const summarized = await createAiSummaries(items);
   summarized.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const publicItems = summarized.slice(0, MAX_ITEMS).map((item) => {
-    const { excerpt: _sourceExcerpt, ...publicItem } = item;
+    const publicItem = { ...item };
+    delete publicItem.excerpt;
     return publicItem;
   });
   const entry: CacheEntry = { items: publicItems, cachedAt: new Date().toISOString() };

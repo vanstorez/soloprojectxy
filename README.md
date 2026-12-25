@@ -44,6 +44,13 @@ the observation date; FRED does not supply an exact publication time in this end
 are disabled unless `ALPHA_VANTAGE_REDISTRIBUTION_ALLOWED=true` is set after confirming the applicable data rights.
 No live exchange feed is enabled.
 
+The research journal is stored in browser local storage and is not sent to the server; users can export JSON or CSV.
+The installed app shell does not cache API responses or private journal content for offline use.
+
+The macro calendar links to official release schedules and does not fabricate or mirror event dates. The original
+standalone dashboard remains available at `/legacy/index.html`; browser-side external data requests are blocked there
+so third-party information must use a server-side route with approved terms.
+
 The market brief is served from `/api/brief`, which exposes only allowlisted factual snapshot lines. The raw
 `ai-brief.json` source is a local-only input, ignored by Git, and is not part of the public static-file allowlist.
 

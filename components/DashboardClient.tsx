@@ -29,6 +29,17 @@ type MacroItem = {
   sourceUrl: string;
 };
 
+type InstitutionItem = {
+  id: string;
+  institution: string;
+  kind: string;
+  publishedAt: string;
+  headline: string;
+  url: string;
+  summaryLines: [string, string];
+  summaryKind: "ai" | "source";
+};
+
 type ApiResult<T> = {
   items?: T[];
   warning?: string;
@@ -117,10 +128,13 @@ function MacroCards({
 export function DashboardClient() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [macro, setMacro] = useState<MacroItem[]>([]);
+  const [institutionItems, setInstitutionItems] = useState<InstitutionItem[]>([]);
   const [newsWarning, setNewsWarning] = useState("");
   const [macroWarning, setMacroWarning] = useState("");
+  const [institutionWarning, setInstitutionWarning] = useState("");
   const [loadingNews, setLoadingNews] = useState(true);
   const [loadingMacro, setLoadingMacro] = useState(true);
+  const [loadingInstitutions, setLoadingInstitutions] = useState(true);
   const [newsCacheState, setNewsCacheState] = useState("");
   const [macroCacheState, setMacroCacheState] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -159,6 +173,17 @@ export function DashboardClient() {
           setMacroWarning("Macro observations are temporarily unavailable.");
         })
         .finally(() => setLoadingMacro(false)),
+      fetch("/api/institutions", { signal: controller.signal })
+        .then(async (response) => {
+          const result = await response.json() as ApiResult<InstitutionItem>;
+          setInstitutionItems(result.items ?? []);
+          setInstitutionWarning(result.warning ?? "");
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          setInstitutionWarning("Institutional sources are temporarily unavailable.");
+        })
+        .finally(() => setLoadingInstitutions(false)),
     ]);
     return () => controller.abort();
   }, []);
@@ -190,6 +215,41 @@ export function DashboardClient() {
         </div>
         {macroWarning && <p className="inline-notice" role="status">{macroWarning}</p>}
         <MacroCards items={macro} loading={loadingMacro} />
+      </section>
+
+      <section aria-labelledby="institution-heading" className="dashboard-section">
+        <div className="section-heading">
+          <div><span className="eyebrow"><Landmark size={14} /> PUBLIC DISCLOSURES</span><h2 id="institution-heading">Institutional tracker</h2></div>
+          <a className="text-link" href="/institutions">All institutional records <ArrowUpRight size={15} /></a>
+        </div>
+        {institutionWarning && <p className="inline-notice" role="status">{institutionWarning}</p>}
+        {loadingInstitutions ? (
+          <div aria-label="Loading institutional updates" className="institution-preview-grid">
+            {Array.from({ length: 3 }, (_, index) => <div className="preview-card skeleton" key={index} />)}
+          </div>
+        ) : institutionItems.length ? (
+          <div className="institution-preview-grid">
+            {institutionItems.slice(0, 3).map((item) => (
+              <article className="preview-card" key={item.id}>
+                <div className="card-meta">
+                  <span className="institution-badge">{item.institution}</span>
+                  <span>{item.kind}</span>
+                </div>
+                <h3>{item.headline}</h3>
+                <span className={`summary-badge ${item.summaryKind === "ai" ? "ai-badge" : ""}`}>
+                  {item.summaryKind === "ai" ? "AI-Generated Summary" : "Source-based summary"}
+                </span>
+                <p>{item.summaryLines.join(" ")}</p>
+                <div className="preview-footer">
+                  <time dateTime={item.publishedAt}>{formatTime(item.publishedAt)}</time>
+                  <a href={item.url} rel="noreferrer" target="_blank">Official source <ArrowUpRight size={14} /></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-panel">Institutional disclosures and reporting will appear here when the source configuration is available.</div>
+        )}
       </section>
 
       <section aria-labelledby="news-heading" className="dashboard-section news-section">

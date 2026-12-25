@@ -22,7 +22,7 @@ const CACHE_KEY = "news:global:v1";
 const CACHE_TTL_MS = 20 * 60 * 1000;
 const MAX_ITEMS = 30;
 const ADVISORY_PATTERN =
-  /\b(buy now|sell now|buy signal|sell signal|strong buy|strong sell|price target|target price|stock forecast|trade signal|entry point|exit point|stop[- ]loss|guaranteed profit|will rally|will crash)\b/i;
+  /\b(buy now|sell now|buy signal|sell signal|strong buy|strong sell|(?:buy|sell|hold)\s+(?:rating|recommendation|signal|call|advice)|(?:rated|rating|recommends?|recommendation\s+(?:is|of))\s+(?:as\s+)?(?:buy|sell|hold)|(?:should|consider)\s+(?:buying|selling|holding)|price target|target price|stock forecast|trade signal|entry point|exit point|stop[- ]loss|guaranteed profit|will rally|will crash)\b/i;
 const ENTITY_NAMES = [
   "BlackRock",
   "Vanguard",
@@ -148,7 +148,7 @@ async function fetchFinnhub(): Promise<NewsItem[]> {
   return payload.flatMap((raw, index) => {
     if (!isRecord(raw)) return [];
     const item = buildItem({
-      id: `finnhub-${cleanText(raw.id, 100) || index}`,
+      id: `finnhub-${cleanText(typeof raw.id === "number" ? String(raw.id) : raw.id, 100) || index}`,
       title: raw.headline,
       description: raw.summary,
       sourceName: raw.source,
