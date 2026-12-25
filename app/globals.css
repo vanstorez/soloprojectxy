@@ -213,6 +213,38 @@ a:focus-visible {
   margin-top: 2.5rem;
 }
 
+.brief-panel {
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border: 1px solid #3b4e68;
+  border-radius: 0.95rem;
+  background: linear-gradient(145deg, #121d2b, #0d141e);
+}
+
+.brief-panel .section-heading {
+  margin-bottom: 0.35rem;
+}
+
+.brief-timestamp {
+  margin: 0;
+  color: #8e9db2;
+  font-size: 0.78rem;
+}
+
+.brief-timestamp time {
+  color: #bdc9db;
+  font-variant-numeric: tabular-nums;
+}
+
+.brief-lines {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0;
+  padding-left: 1.2rem;
+  color: #c3cfde;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
 .section-heading {
   display: flex;
   align-items: flex-end;

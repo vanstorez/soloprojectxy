@@ -40,6 +40,14 @@ type InstitutionItem = {
   summaryKind: "ai" | "source";
 };
 
+type BriefData = {
+  generated_at?: string;
+  provider: string;
+  ai_generated: boolean;
+  sample: boolean;
+  text: string;
+};
+
 type ApiResult<T> = {
   items?: T[];
   warning?: string;
@@ -129,6 +137,7 @@ export function DashboardClient() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [macro, setMacro] = useState<MacroItem[]>([]);
   const [institutionItems, setInstitutionItems] = useState<InstitutionItem[]>([]);
+  const [brief, setBrief] = useState<BriefData | null>(null);
   const [newsWarning, setNewsWarning] = useState("");
   const [macroWarning, setMacroWarning] = useState("");
   const [institutionWarning, setInstitutionWarning] = useState("");
@@ -184,6 +193,17 @@ export function DashboardClient() {
           setInstitutionWarning("Institutional sources are temporarily unavailable.");
         })
         .finally(() => setLoadingInstitutions(false)),
+      fetch("/api/brief", { signal: controller.signal })
+        .then(async (response) => {
+          if (response.status === 404) return;
+          if (!response.ok) throw new Error("The saved brief is temporarily unavailable.");
+          const result = await response.json() as BriefData;
+          if (result.text?.trim()) setBrief(result);
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          console.error("Could not load the saved user brief:", error);
+        }),
     ]);
     return () => controller.abort();
   }, []);
@@ -207,6 +227,32 @@ export function DashboardClient() {
         </div>
         <div className="hero-status"><span className="status-dot" /> Informational feed</div>
       </section>
+
+      {brief && (
+        <section aria-labelledby="brief-heading" className="brief-panel dashboard-section">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">HISTORICAL SNAPSHOT</span>
+              <h2 id="brief-heading">Saved market brief</h2>
+            </div>
+            <div className="heading-actions">
+              <span className={`summary-badge ${brief.ai_generated ? "ai-badge" : ""}`}>
+                {brief.ai_generated ? "AI-Generated Summary" : "User-provided source brief"}
+              </span>
+              {brief.sample && <span className="summary-badge">Sample</span>}
+            </div>
+          </div>
+          <p className="brief-timestamp">
+            Generated at <time dateTime={brief.generated_at}>{brief.generated_at ?? "Timestamp not provided"}</time>
+            {brief.provider && ` · ${brief.provider}`}
+          </p>
+          <ul className="brief-lines">
+            {brief.text.split(/\r?\n/).filter(Boolean).map((line, index) => (
+              <li key={`${index}-${line}`}>{line.replace(/^[-*•]\s+/, "")}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="macro-heading" className="dashboard-section">
         <div className="section-heading">
