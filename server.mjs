@@ -17,6 +17,13 @@ const publicFiles = new Set([
   "/sw.js",
 ]);
 
+const apiRoutes = new Map([
+  ["/api/brief", "./app/api/brief/route.ts"],
+  ["/api/institutions", "./app/api/institutions/route.ts"],
+  ["/api/news", "./app/api/news/route.ts"],
+  ["/api/macro", "./app/api/macro/route.ts"],
+]);
+
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -29,16 +36,17 @@ const mimeTypes = {
 
 const server = createServer(async (request, response) => {
   const requestUrl = new URL(request.url || "/", "http://localhost");
-  if (request.method === "GET" && requestUrl.pathname === "/api/institutions") {
+  const routePath = apiRoutes.get(requestUrl.pathname);
+  if (request.method === "GET" && routePath) {
     try {
-      const { GET } = await import("./app/api/institutions/route.ts");
+      const { GET } = await import(routePath);
       const result = await GET(new Request(requestUrl));
       response.writeHead(result.status, Object.fromEntries(result.headers.entries()));
       response.end(await result.text());
     } catch (error) {
-      console.error("Institution API request failed:", error);
+      console.error(`${requestUrl.pathname} request failed:`, error);
       response.writeHead(500, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      response.end(JSON.stringify({ error: "Institution API failed to initialize." }));
+      response.end(JSON.stringify({ error: "API route failed to initialize." }));
     }
     return;
   }

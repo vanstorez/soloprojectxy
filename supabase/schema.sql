@@ -54,7 +54,18 @@ create table if not exists public.daily_briefings (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.server_cache (
+  cache_key text primary key,
+  payload jsonb not null,
+  fetched_at timestamptz not null,
+  expires_at timestamptz not null
+);
+
+create index if not exists server_cache_expires_at_idx
+  on public.server_cache (expires_at);
+
 alter table public.cached_news enable row level security;
 alter table public.institutional_moves enable row level security;
 alter table public.macro_snapshots enable row level security;
 alter table public.daily_briefings enable row level security;
+alter table public.server_cache enable row level security;

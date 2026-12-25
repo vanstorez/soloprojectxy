@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 test("SEC institution records are neutral, source-linked, and cached", async () => {
   process.env.SEC_USER_AGENT = "SoloxEmpire tests test@example.com";
   delete process.env.FINNHUB_API_KEY;
+  delete process.env.MARKETAUX_API_KEY;
   delete process.env.MARKETAUX_API_TOKEN;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   const originalFetch = globalThis.fetch;
   let fetchCount = 0;
   globalThis.fetch = async (url) => {

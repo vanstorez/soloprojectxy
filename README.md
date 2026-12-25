@@ -8,7 +8,7 @@ The App Router shell preserves the existing dashboard during the staged migratio
 
 Use Node.js 20.9 or newer, run `npm ci`, then `npm run dev` to open the Next.js app at `http://localhost:3000`. `supabase/schema.sql` defines the initial server-only cache tables and enables row-level security without adding public access policies. Review and apply it deliberately in the intended Supabase project; it is not run automatically.
 
-Copy `.env.local.example` to `.env.local` for local provider configuration. Keep secrets server-side and out of Git. API credentials and provider redistribution permissions are not included; confirm each provider's terms before using any data in a public release.
+Copy `.env.local.example` to `.env.local` for local provider configuration. Keep secrets server-side and out of Git. News-provider routes require the corresponding `*_CONTENT_REUSE_ALLOWED=true` flag, and Alpha Vantage EOD routes require `ALPHA_VANTAGE_REDISTRIBUTION_ALLOWED=true`; set these only after confirming the applicable terms. API credentials and provider permissions are not included.
 
 ## Macro calendar notes
 
@@ -32,12 +32,17 @@ and SEC EDGAR company submissions for public 13F/13D/13G filing metadata. The se
 45 minutes; it falls back to stale cached data when an upstream source is unavailable. No provider keys are included
 in browser code. SEC filing dates are shown as filed; EDGAR's submissions index does not provide a filing time.
 
-For local use, create `.env` from `.env.example`, add credentials for at least one permitted news provider or a
-descriptive `SEC_USER_AGENT`, then run `node server.mjs` with Node.js 26 or newer. The dashboard opens at
-`http://127.0.0.1:4173`. `OPENAI_API_KEY` is optional: when configured, it is used only to generate neutral,
-two-line summaries of returned headlines and short source descriptions. Without it, the tracker shows a clearly
-labeled source-based two-line summary. Never commit `.env`; keep production credentials in the hosting provider's
-secret manager. Review `COMPLIANCE.md` before adding or changing any data source.
+For local Next.js development, copy `.env.local.example` to `.env.local`, configure only the provider credentials
+you have permission to use, then run `npm run dev` with Node.js 20.9 or newer. The legacy Node server remains
+available at `http://127.0.0.1:4173` via `node server.mjs`. `GEMINI_API_KEY` is optional; without it, summaries
+remain source-based and are not labeled as AI-generated. Never commit `.env` or `.env.local`; keep production
+credentials in the hosting provider's secret manager. Review `COMPLIANCE.md` and each provider's terms before
+adding or changing any data source.
+
+The news and macro proxies are `/api/news` and `/api/macro`. FRED values are labeled Official Release and retain
+the observation date; FRED does not supply an exact publication time in this endpoint. Alpha Vantage EOD requests
+are disabled unless `ALPHA_VANTAGE_REDISTRIBUTION_ALLOWED=true` is set after confirming the applicable data rights.
+No live exchange feed is enabled.
 
 The market brief is served from `/api/brief`, which exposes only allowlisted factual snapshot lines. The raw
 `ai-brief.json` source is a local-only input, ignored by Git, and is not part of the public static-file allowlist.
