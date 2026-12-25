@@ -79,6 +79,10 @@ const SEC_FORM_LABELS: Record<string, string> = {
   "SC 13G/A": "SEC 13G Amendment",
 };
 
+function secUserAgent(): string | undefined {
+  return process.env.SEC_USER_AGENT || process.env.SEC_EDGAR_USER_AGENT;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -243,7 +247,7 @@ async function fetchMarketauxNews(): Promise<TrackerItem[]> {
 }
 
 async function fetchSecFilings(): Promise<TrackerItem[]> {
-  const userAgent = process.env.SEC_USER_AGENT;
+  const userAgent = secUserAgent();
   if (!userAgent) return [];
   const results = await Promise.allSettled(
     INSTITUTIONS.map(async (institution) => {
@@ -394,12 +398,12 @@ export async function GET(): Promise<Response> {
       (process.env.MARKETAUX_API_KEY || process.env.MARKETAUX_API_TOKEN) &&
       process.env.MARKETAUX_CONTENT_REUSE_ALLOWED === "true"
     ),
-    Boolean(process.env.SEC_USER_AGENT),
+    Boolean(secUserAgent()),
   ].filter(Boolean).length;
   if (!configuredSources) {
     if (existing) return jsonResponse({ ...existing, cached: true, stale: true, warning: "Sources are not configured; serving the last cached response." }, 200, "private, max-age=60");
     return jsonResponse(
-      { items: [], cachedAt: null, cached: false, stale: false, warning: "Configure SEC_USER_AGENT or a news-provider key with its content-reuse terms confirmed on the server." },
+      { items: [], cachedAt: null, cached: false, stale: false, warning: "Configure SEC_USER_AGENT or SEC_EDGAR_USER_AGENT, or a news-provider key with its content-reuse terms confirmed on the server." },
       503,
       "no-store",
     );

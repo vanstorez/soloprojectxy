@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 test("SEC institution records are neutral, source-linked, and cached", async () => {
-  process.env.SEC_USER_AGENT = "SoloxEmpire tests test@example.com";
+  delete process.env.SEC_USER_AGENT;
+  process.env.SEC_EDGAR_USER_AGENT = "SoloxEmpire tests test@example.com";
   process.env.FINNHUB_API_KEY = "test-key";
   process.env.FINNHUB_CONTENT_REUSE_ALLOWED = "true";
   delete process.env.MARKETAUX_API_KEY;
@@ -60,6 +61,7 @@ test("SEC institution records are neutral, source-linked, and cached", async () 
   } finally {
     globalThis.fetch = originalFetch;
     delete process.env.SEC_USER_AGENT;
+    delete process.env.SEC_EDGAR_USER_AGENT;
     delete process.env.FINNHUB_API_KEY;
     delete process.env.FINNHUB_CONTENT_REUSE_ALLOWED;
   }
