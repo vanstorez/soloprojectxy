@@ -1,4 +1,4 @@
-const CACHE = 'market-pulse-v1';
+const CACHE = 'soloxempire-v2';
 const CORE = [
   './',
   './index.html',
