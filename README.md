@@ -1,2 +1,2 @@
 # soloprojectxy
-Personal trading dashboard -  Market analysis
+SoloxEmpire - personal market analysis dashboard

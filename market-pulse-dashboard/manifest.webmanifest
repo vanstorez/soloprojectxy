@@ -1,6 +1,6 @@
 {
-  "name": "Market Pulse Personal Dashboard",
-  "short_name": "Market Pulse",
+  "name": "SoloxEmpire Personal Market Dashboard",
+  "short_name": "SoloxEmpire",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1220",

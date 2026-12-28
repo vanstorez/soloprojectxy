@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#0b1220" />
 <meta name="description" content="Private personal market dashboard. Not for public distribution." />
-<title>Market Pulse — Personal Dashboard</title>
+<title>SoloxEmpire — Personal Market Dashboard</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -745,7 +745,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
         </svg>
       </div>
       <div>
-        <div class="app-name">Market Pulse <span class="badge-private">Personal</span></div>
+        <div class="app-name">SoloxEmpire <span class="badge-private">Personal</span></div>
         <div class="sub">NSE &middot; BSE &middot; MCX &mdash; private dashboard</div>
       </div>
     </div>
@@ -765,7 +765,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
       </div>
       <div class="top-actions">
         <a class="btn small" href="old-dashboard.html" title="Open the older Indian Market Update dashboard" style="text-decoration:none;display:inline-flex;align-items:center">Old Dashboard</a>
-        <button class="btn small hidden" id="installBtn" type="button" title="Install Market Pulse">
+        <button class="btn small hidden" id="installBtn" type="button" title="Install SoloxEmpire">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Install
         </button>
@@ -922,7 +922,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
         <h3>Launch HeatCharting for the market you are tracking</h3>
         <span class="hc-badge">External &middot; opens in new tab</span>
       </div>
-      <p class="hc-note"><strong>How to use it:</strong> open this dashboard in Chrome, click a market below, sign in to your own HeatCharting account in the new tab, and use HeatCharting&rsquo;s order-flow, Flow Map and chart workspace there. Market Pulse does <strong>not</strong> embed, scrape or redistribute HeatCharting data, and no HeatCharting feed is mixed into the live numbers on this page. Those live numbers come from public CNBC and Upstox feeds, refreshed automatically while this page is open.</p>
+      <p class="hc-note"><strong>How to use it:</strong> open this dashboard in Chrome, click a market below, sign in to your own HeatCharting account in the new tab, and use HeatCharting&rsquo;s order-flow, Flow Map and chart workspace there. SoloxEmpire does <strong>not</strong> embed, scrape or redistribute HeatCharting data, and no HeatCharting feed is mixed into the live numbers on this page. Those live numbers come from public CNBC and Upstox feeds, refreshed automatically while this page is open.</p>
       <div class="hc-grid">
         <a class="hc-market" href="https://heatcharting.com/chart" target="_blank" rel="noopener noreferrer"><strong>India</strong><span>Nifty 50 &middot; Bank Nifty &middot; Sensex &middot; sectors</span><em>Open HeatCharting &nearr;</em></a>
         <a class="hc-market" href="https://heatcharting.com/chart" target="_blank" rel="noopener noreferrer"><strong>United States</strong><span>S&amp;P 500 &middot; Nasdaq &middot; Dow &middot; Russell 2000 &middot; VIX</span><em>Open HeatCharting &nearr;</em></a>
@@ -935,7 +935,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
         <a class="hc-market" href="https://heatcharting.com/chart" target="_blank" rel="noopener noreferrer"><strong>Bonds &amp; rates</strong><span>US 2Y/10Y/30Y &middot; India 10Y &middot; Germany &middot; UK &middot; Japan</span><em>Open HeatCharting &nearr;</em></a>
       </div>
       <div class="hc-foot">
-        <p>HeatCharting asks for its own login and may show delayed or subscription data; check its terms before relying on it. Market Pulse cannot sign in for you or preload a symbol inside HeatCharting&rsquo;s private workspace. No validated public feed yet: Jakarta Composite (Indonesia) and BNB.</p>
+        <p>HeatCharting asks for its own login and may show delayed or subscription data; check its terms before relying on it. SoloxEmpire cannot sign in for you or preload a symbol inside HeatCharting&rsquo;s private workspace. No validated public feed yet: Jakarta Composite (Indonesia) and BNB.</p>
         <a class="btn small ghost" href="https://heatcharting.com/chart" target="_blank" rel="noopener noreferrer">Launch HeatCharting &nearr;</a>
       </div>
     </div>
@@ -1071,7 +1071,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <strong>Market Pulse</strong> <span class="badge-private">Personal</span>
+      <strong>SoloxEmpire</strong> <span class="badge-private">Personal</span>
       <p>Private dashboard &mdash; personal use only. Not for public distribution. Your watchlist, alerts and journal stay in this browser.</p>
       <p>Market analysis is informational only and is not personalised investment advice. Verify all levels and data with NSE, BSE and MCX before acting. No warranty of accuracy.</p>
     </div>
@@ -3413,7 +3413,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
     renderFooter(d);
     updateSettingsStatus();
     updateStarButtons();
-    try { document.title = 'Market Pulse \u2014 ' + (d.date || 'Personal Dashboard'); } catch (e) {}
+    try { document.title = 'SoloxEmpire \u2014 ' + (d.date || 'Personal Market Dashboard'); } catch (e) {}
   }
 
   function openDialog(id) {
@@ -4324,7 +4324,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
 
   function exportBackup() {
     var payload = {
-      app: 'Market Pulse',
+      app: 'SoloxEmpire',
       version: 2,
       exportedAt: new Date().toISOString(),
       private: true,
@@ -4417,7 +4417,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
     window.addEventListener('appinstalled', function () {
       deferredPrompt = null;
       if (installBtn) installBtn.classList.add('hidden');
-      toast('Market Pulse installed on this device.', 'success');
+      toast('SoloxEmpire installed on this device.', 'success');
     });
     if (installBtn) {
       installBtn.addEventListener('click', function () {
@@ -4426,7 +4426,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
           deferredPrompt.userChoice.then(function (choice) {
             if (choice && choice.outcome === 'accepted') {
               installBtn.classList.add('hidden');
-              toast('Installing Market Pulse...', 'success');
+              toast('Installing SoloxEmpire...', 'success');
             }
             deferredPrompt = null;
           });
