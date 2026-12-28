@@ -1,6 +1,7 @@
 /* SoloxEmpire service worker — private personal use */
-const CACHE = 'soloxempire-v18';
+const CACHE = 'soloxempire-v17';
 const SHELL = [
+  './',
   './index.html'
 ];
 

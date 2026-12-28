@@ -3552,7 +3552,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
 
   function institutionCardMarkup(item) {
     var lines = Array.isArray(item.summaryLines) ? item.summaryLines.slice(0, 2) : [];
-    var summaryKind = item.summaryKind === 'ai' ? 'AI-Generated Summary' : 'Source Summary';
+    var summaryKind = item.summaryKind === 'ai' ? 'AI Summary' : 'Source Summary';
     var url = institutionSafeUrl(item.url);
     return '<article class="institution-card">' +
       '<div class="institution-card-head"><span class="institution-badge">' + esc(item.institution || 'Institution') + '</span><span class="institution-kind">' + esc(item.kind || 'Public disclosure') + '</span></div>' +
@@ -3569,7 +3569,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
     var url = institutionSafeUrl(item.url);
     return '<article class="institution-widget-card">' +
       '<div class="institution-card-head"><span class="institution-badge">' + esc(item.institution || 'Institution') + '</span><span class="institution-kind">' + esc(item.kind || 'Public disclosure') + '</span></div>' +
-      '<div class="institution-card-meta"><time class="institution-date" datetime="' + esc(item.publishedAt || '') + '">' + esc(institutionDateLabel(item)) + '</time><span class="summary-badge">' + (item.summaryKind === 'ai' ? 'AI-Generated Summary' : 'Source Summary') + '</span></div>' +
+      '<div class="institution-card-meta"><time class="institution-date" datetime="' + esc(item.publishedAt || '') + '">' + esc(institutionDateLabel(item)) + '</time><span class="summary-badge">' + (item.summaryKind === 'ai' ? 'AI Summary' : 'Source Summary') + '</span></div>' +
       '<strong>' + esc(item.headline || '') + '</strong>' +
       '<div class="institution-summary">' + lines.map(function (line) { return esc(line); }).join('<br>') + '</div>' +
       (url ? '<a class="institution-source" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">View Official Source &nearr;</a>' : '') +
@@ -3971,16 +3971,6 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
   }
 
   function fetchWithTimeout(url, opts, ms) {
-    // The legacy page may call only same-origin APIs; upstream requests must stay server-side.
-    var target;
-    try {
-      target = new URL(url, location.href);
-    } catch (e) {
-      return Promise.reject(new Error('Invalid data source URL.'));
-    }
-    if (target.origin !== location.origin) {
-      return Promise.reject(new Error('Browser-side external data requests are disabled.'));
-    }
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var o = {};
     if (opts) {
@@ -7912,7 +7902,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
 
     var provider = String(data.provider || '').toLowerCase();
     var isAiGenerated = data.ai_generated === true || /^(openai|anthropic|google|azure-openai)$/.test(provider);
-    var badge = isAiGenerated ? '<span class="ai-badge">AI-Generated Summary</span>' : '<span class="ai-badge">Source Brief</span>';
+    var badge = isAiGenerated ? '<span class="ai-badge">AI Summary</span>' : '<span class="ai-badge">Source Brief</span>';
     if (data.sample) badge += '<span class="ai-badge">Sample</span>';
     var when = data.generated_at ? 'Generated ' + ist(data.generated_at) : '';
     var model = isAiGenerated && data.model ? ' \u00b7 ' + esc(data.model) : '';

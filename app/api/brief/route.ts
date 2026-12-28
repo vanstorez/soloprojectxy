@@ -45,17 +45,6 @@ export async function GET(): Promise<Response> {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "ENOENT"
-    ) {
-      return Response.json(
-        { status: "unconfigured", warning: "No user-provided snapshot is configured." },
-        { status: 404, headers: { "Cache-Control": "no-store" } },
-      );
-    }
     console.error("Could not read the configured market brief:", error);
     return Response.json(
       { error: "Market brief is unavailable." },
