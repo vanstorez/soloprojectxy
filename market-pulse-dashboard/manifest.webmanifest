@@ -1,0 +1,9 @@
+{
+  "name": "Market Pulse Personal Dashboard",
+  "short_name": "Market Pulse",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "description": "Private personal market dashboard"
+}
