@@ -1,4 +1,4 @@
-const CACHE = 'soloxempire-v2';
+const CACHE = 'soloxempire-v3';
 const CORE = [
   './',
   './index.html',

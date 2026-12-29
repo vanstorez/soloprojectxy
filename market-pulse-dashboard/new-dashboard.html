@@ -481,10 +481,22 @@ body.chart-fs-open{overflow:hidden}
 .chart-hint{font-size:9.5px;color:var(--faint);line-height:1.4}
 .chart-hint code{font-size:9.5px;color:var(--muted)}
 .chart-setting-actions{display:flex;gap:6px;flex-wrap:wrap;border-top:1px dashed var(--border);padding-top:8px}
+.chart-compare{margin-top:12px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+.chart-compare-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chart-compare-title{font-size:13px;font-weight:750}
+.chart-compare-note{font-size:10.5px;color:var(--muted)}
+.chart-compare-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chart-compare-controls select{max-width:180px;min-width:120px;background:var(--card-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;font-size:11px}
+.chart-compare-controls select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.chart-compare-stage{height:300px;position:relative;margin-top:8px}
+.chart-compare-status{font-size:10.5px;color:var(--muted);padding:4px 2px 0;min-height:20px}
+.chart-compare-status .warn{color:var(--amber)}
 @media (max-width:760px){
   .chart-toolbar{padding:8px 9px}
   .chart-symbol-field{flex:1 1 100%}
   .chart-symbol-field select{width:100%;max-width:none}
+  .chart-compare-controls select{flex:1 1 42%;max-width:none;min-width:0}
+  .chart-compare-stage{height:250px}
   .chart-type-field{order:1}
   .chart-tf{order:2}
   .chart-actions{order:3;margin-left:auto}
@@ -877,6 +889,30 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
         <div class="chart-overlay" id="chartOverlay"><span class="chart-spinner" aria-hidden="true"></span><span id="chartOverlayText">Loading chart&hellip;</span></div>
       </div>
       <div class="chart-status" id="chartStatus">History: CNBC (global indices, commodities, FX, crypto, bonds, stocks) &middot; Upstox (Indian indices &amp; sectors) &middot; Frankfurter (USD/INR) &middot; times in IST &middot; may be delayed</div>
+    </div>
+    <div class="chart-compare" id="chartCompare">
+      <div class="chart-compare-head">
+        <div>
+          <div class="chart-compare-title">Compare markets</div>
+          <div class="chart-compare-note">Compare up to four supported markets from a common 100-point starting value. Unavailable feeds are reported, not estimated.</div>
+        </div>
+        <button class="btn small" type="button" id="chartCompareLoad">Load comparison</button>
+      </div>
+      <div class="chart-compare-controls">
+        <label><span class="sr-only">First comparison market</span><select id="chartCompareSymbol1" aria-label="First comparison market"></select></label>
+        <label><span class="sr-only">Second comparison market</span><select id="chartCompareSymbol2" aria-label="Second comparison market"></select></label>
+        <label><span class="sr-only">Third comparison market</span><select id="chartCompareSymbol3" aria-label="Third comparison market"></select></label>
+        <label><span class="sr-only">Fourth comparison market</span><select id="chartCompareSymbol4" aria-label="Fourth comparison market"></select></label>
+        <label><span class="sr-only">Comparison history range</span>
+          <select id="chartCompareRange" aria-label="Comparison history range">
+            <option value="6M">6 months</option>
+            <option value="1Y" selected>1 year</option>
+            <option value="5Y">5 years</option>
+          </select>
+        </label>
+      </div>
+      <div class="chart-compare-stage" id="chartCompareStage" aria-label="Normalized market performance comparison"></div>
+      <div class="chart-compare-status" id="chartCompareStatus" aria-live="polite">Choose markets and load a comparison. Data availability varies by source and instrument.</div>
     </div>
     <p class="sr-note">Charts use public OHLC history from CNBC (Indian &amp; global stocks, global indices, commodities, FX, crypto, bond yields), Upstox candles (Nifty 50, Sensex, Bank Nifty, India VIX and NSE sector/broad indices) and Frankfurter/ECB reference rates for USD/INR, cached in your browser. On this laptop&rsquo;s server requests go through a local read-only proxy; on static hosting they go straight to those CORS-enabled endpoints. HeatCharting order-flow and liquidity data is account-gated on HeatCharting&rsquo;s own website, so the HeatCharting link opens that workspace in your browser (use Chrome) with your own login. Chart library: TradingView Lightweight Charts&trade;. Personal watchlist, alerts and journal stay on this device.</p>
   </section>
@@ -6000,6 +6036,145 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
     } catch (e) {}
   }
 
+  var chartCompareState = { chart: null, observer: null, seq: 0 };
+
+  function chartComparePopulate() {
+    var defaults = ['.NSEI', '.BSESN', 'NIFTYBANK', 'NIFTYIT'];
+    for (var n = 1; n <= 4; n++) {
+      var sel = chartEl('chartCompareSymbol' + n);
+      if (!sel) continue;
+      sel.innerHTML = '<option value="">Do not compare</option>';
+      for (var g = 0; g < CHART_CATALOG.length; g++) {
+        var group = document.createElement('optgroup');
+        group.label = CHART_CATALOG[g].group;
+        var items = CHART_CATALOG[g].items;
+        for (var i = 0; i < items.length; i++) {
+          var option = document.createElement('option');
+          option.value = items[i][0];
+          option.textContent = items[i][1];
+          group.appendChild(option);
+        }
+        sel.appendChild(group);
+      }
+      sel.value = defaults[n - 1];
+    }
+  }
+
+  function chartCompareRender(results) {
+    var host = chartEl('chartCompareStage');
+    var LWC = window.LightweightCharts;
+    if (!host || !LWC) throw new Error('Chart library is not available');
+    if (chartCompareState.chart) {
+      try { chartCompareState.chart.remove(); } catch (e) {}
+    }
+    chartCompareState.chart = LWC.createChart(host, {
+      width: Math.max(280, host.clientWidth || 640),
+      height: Math.max(220, host.clientHeight || 300),
+      layout: { background: { color: chartColors().bg }, textColor: chartColors().muted, fontFamily: chartFont() },
+      grid: { vertLines: { color: chartAlpha(chartColors().border, 0.55) }, horzLines: { color: chartAlpha(chartColors().border, 0.55) } },
+      rightPriceScale: { borderColor: chartColors().border },
+      timeScale: { borderColor: chartColors().border, timeVisible: false, rightOffset: 4 },
+      crosshair: { mode: LWC.CrosshairMode ? LWC.CrosshairMode.Normal : 0 }
+    });
+    var colors = ['#6ea8fe', '#2ebd85', '#f5b301', '#d879ff'];
+    var included = 0;
+    var failures = [];
+    for (var i = 0; i < results.length; i++) {
+      var item = results[i];
+      if (item.error || !item.result || !item.result.bars.length) {
+        failures.push(chartSymName(item.symbol) + ' unavailable');
+        continue;
+      }
+      var bars = item.result.bars;
+      var base = Number(bars[0].close);
+      if (!isFinite(base) || base <= 0) {
+        failures.push(chartSymName(item.symbol) + ' had invalid prices');
+        continue;
+      }
+      var data = [];
+      for (var j = 0; j < bars.length; j++) {
+        var value = Number(bars[j].close) / base * 100;
+        if (isFinite(value)) data.push({ time: bars[j].time, value: value });
+      }
+      if (!data.length) continue;
+      var series = chartCompareState.chart.addSeries(LWC.LineSeries, {
+        color: colors[item.slot % colors.length],
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: true,
+        title: chartSymName(item.symbol)
+      });
+      series.setData(data);
+      included++;
+    }
+    if (included) chartCompareState.chart.timeScale().fitContent();
+    var status = chartEl('chartCompareStatus');
+    if (status) {
+      if (included) {
+        var labels = results.filter(function (r) { return !r.error && r.result && r.result.bars.length; })
+          .map(function (r) { return chartSymName(r.symbol) + ': ' + chartSourceLabel(r.result.source) + (r.result.stale ? ' (saved)' : ''); });
+        status.textContent = included + ' market' + (included === 1 ? '' : 's') + ' loaded · ' + labels.join(' · ') +
+          (failures.length ? ' · Not available: ' + failures.join(', ') : '');
+      } else {
+        status.textContent = 'No selected markets returned chart data. Try another symbol or timeframe.';
+      }
+      status.classList.toggle('warn', failures.length > 0);
+    }
+  }
+
+  function chartCompareLoad(force) {
+    var status = chartEl('chartCompareStatus');
+    var button = chartEl('chartCompareLoad');
+    var tf = chartEl('chartCompareRange');
+    var range = tf ? tf.value : '1Y';
+    var chosen = [];
+    for (var i = 1; i <= 4; i++) {
+      var sel = chartEl('chartCompareSymbol' + i);
+      var symbol = sel ? sel.value : '';
+      if (symbol && chosen.indexOf(symbol) === -1) chosen.push(symbol);
+    }
+    if (!chosen.length) {
+      if (status) status.textContent = 'Select at least one market to compare.';
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Loading…'; }
+    if (status) { status.classList.remove('warn'); status.textContent = 'Loading selected market histories…'; }
+    var seq = ++chartCompareState.seq;
+    return Promise.all(chosen.map(function (symbol) {
+      var slot = 0;
+      for (var k = 1; k <= 4; k++) {
+        var sel = chartEl('chartCompareSymbol' + k);
+        if (sel && sel.value === symbol) { slot = k - 1; break; }
+      }
+      return chartFetchLive(symbol, range, !!force).then(function (result) {
+        return { symbol: symbol, result: result, slot: slot };
+      }).catch(function (error) {
+        return { symbol: symbol, error: error, slot: slot };
+      });
+    })).then(function (results) {
+      if (seq === chartCompareState.seq) chartCompareRender(results);
+    }).catch(function () {
+      if (status) { status.classList.add('warn'); status.textContent = 'Comparison could not be rendered. Check the connection and try again.'; }
+    }).then(function () {
+      if (seq === chartCompareState.seq && button) { button.disabled = false; button.textContent = 'Refresh comparison'; }
+    });
+  }
+
+  function chartCompareInit() {
+    chartComparePopulate();
+    var button = chartEl('chartCompareLoad');
+    if (button) button.addEventListener('click', function () { chartCompareLoad(true); });
+    var stage = chartEl('chartCompareStage');
+    if (stage && 'ResizeObserver' in window) {
+      chartCompareState.observer = new ResizeObserver(function () {
+        if (chartCompareState.chart) {
+          try { chartCompareState.chart.applyOptions({ width: Math.max(280, stage.clientWidth || 640), height: Math.max(220, stage.clientHeight || 300) }); } catch (e) {}
+        }
+      });
+      try { chartCompareState.observer.observe(stage); } catch (e) {}
+    }
+  }
+
   function chartToggleFullscreen() {
     var shell = chartEl('chartShell');
     if (!shell) return;
@@ -6077,6 +6252,7 @@ html[data-theme="light"] .modal::backdrop{background:rgba(15,23,42,.38)}
     chartLoadCustom();
     chartPopulateSymbols();
     chartSyncUi();
+    chartCompareInit();
 
     var symbolSel = chartEl('chartSymbol');
     if (symbolSel) {
